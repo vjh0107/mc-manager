@@ -1,0 +1,50 @@
+version: 2
+
+builds:
+  - id: mcmanager
+    main: ./cmd/mcmanager
+    binary: mcmanager
+    env: [CGO_ENABLED=0]
+    goos: [linux]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags:
+      - -s -w
+      - -X main.version={{.Tag}}
+      - -X main.buildTime={{.Date}}
+
+archives:
+  - formats: [binary]
+
+release:
+  disable: true
+
+dockers:
+  - id: mcmanager-amd64
+    image_templates:
+      - "junhyung.cloud/library/mc-manager:{{ .Tag }}-amd64"
+    use: buildx
+    goarch: amd64
+    build_flag_templates:
+      - "--platform=linux/amd64"
+      - "--label=org.opencontainers.image.version={{ .Tag }}"
+      - "--label=org.opencontainers.image.source=https://github.com/{{ .Env.GITHUB_REPOSITORY }}"
+  - id: mcmanager-arm64
+    image_templates:
+      - "junhyung.cloud/library/mc-manager:{{ .Tag }}-arm64"
+    use: buildx
+    goarch: arm64
+    build_flag_templates:
+      - "--platform=linux/arm64"
+      - "--label=org.opencontainers.image.version={{ .Tag }}"
+      - "--label=org.opencontainers.image.source=https://github.com/{{ .Env.GITHUB_REPOSITORY }}"
+
+docker_manifests:
+  - name_template: "junhyung.cloud/library/mc-manager:{{ .Tag }}"
+    image_templates:
+      - "junhyung.cloud/library/mc-manager:{{ .Tag }}-amd64"
+      - "junhyung.cloud/library/mc-manager:{{ .Tag }}-arm64"
+  - name_template: "junhyung.cloud/library/mc-manager:latest"
+    image_templates:
+      - "junhyung.cloud/library/mc-manager:{{ .Tag }}-amd64"
+      - "junhyung.cloud/library/mc-manager:{{ .Tag }}-arm64"
